@@ -11,6 +11,7 @@
 Веса трекинга берутся из OpenCV Model Zoo. Их можно установить отдельно командой `python tools/fetch_models.py`; Windows-установщик делает это при настройке. Для YouTube, Instagram и TikTok настраивайте собственные аккаунты только в локальной копии.
 
 - [Полная инструкция по Arco](README_RU.md)
+- [Запуск с телефона в Google Colab](docs/COLAB_RU.md#запуск-с-телефона)
 - [Как разделить сайт и вычисления: GitHub, Colab и облачные задачи](docs/COLAB_RU.md)
 - [Примеры результатов без видеозаписей](examples/README.md)
 
