@@ -1,0 +1,4 @@
+# По одной ссылке или пути в строке. Используйте только записи, на которые у вас есть права.
+https://www.youtube.com/watch?v=VIDEO_ID
+C:\Videos\my_concert.mp4
+

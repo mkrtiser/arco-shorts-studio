@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11100f">
+  <title>Arco — поиск лучших моментов</title>
+  <meta name="description" content="Локальная студия поиска и отбора вертикальных клипов скрипача.">
+  <script>
+    if (window.location.protocol === "file:") {
+      window.location.replace("http://127.0.0.1:8765/");
+    }
+  </script>
+    <link rel="stylesheet" href="/styles.css?v=20261203-intonation-ab">
+</head>
+<body>
+  <div id="connectionError" class="connection-error hidden" role="alert">
+    <strong>Нет связи с локальным приложением.</strong>
+    <span>Откройте окно Arco и используйте серверный адрес:</span>
+    <a href="http://127.0.0.1:8765/">127.0.0.1:8765</a>
+  </div>
+  <header class="topbar">
+    <a class="brand" href="#discover" aria-label="Arco, начало страницы">
+      <span class="brand-mark">A</span>
+      <span><b>ARCO</b><small>shorts studio</small></span>
+    </a>
+    <nav aria-label="Разделы">
+      <button class="nav-link active" data-view="discover">Поиск</button>
+      <button class="nav-link" data-view="clips">Нарезки <span id="navClipCount">0</span></button>
+      <button class="nav-link" data-view="queue">К публикации <span id="navAcceptedCount">0</span></button>
+    </nav>
+    <div class="local-badge"><span></span> Работает на этом компьютере</div>
+  </header>
+
+  <main>
+    <section id="discoverView" class="view active">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Личная медиатека исполнителя</p>
+          <h1>Найдём записи.<br><em>Услышим момент.</em></h1>
+          <p class="hero-lead">Введите имя один раз. Arco найдёт ваши выступления на YouTube, оценит записи и подготовит вертикальные фрагменты для отбора.</p>
+          <div class="stats" aria-label="Статистика библиотеки">
+            <div><strong id="foundCount">0</strong><span>записей найдено</span></div>
+            <div><strong id="clipsCount">0</strong><span>нарезок готово</span></div>
+            <div><strong id="acceptedCount">0</strong><span>выбрано вами</span></div>
+          </div>
+        </div>
+
+        <form id="searchForm" class="search-panel">
+          <div class="panel-number">01</div>
+          <div class="panel-heading">
+            <p>Кого искать</p>
+            <span>Настройка сохраняется</span>
+          </div>
+          <label>
+            <span>Имя и фамилия</span>
+            <input id="performerName" name="performer_name" autocomplete="name" placeholder="Например: Имя Фамилия" required>
+          </label>
+          <label>
+            <span>Другие написания <i>необязательно</i></span>
+            <textarea id="aliases" name="aliases" rows="2" placeholder="Латиницей, с диакритикой — через запятую"></textarea>
+          </label>
+          <div class="compact-settings">
+            <label><span>Глубина поиска</span><input id="maxResults" type="number" min="20" max="200" step="10" value="120"></label>
+            <label><span>Записей за запуск</span><input id="videosPerRun" type="number" min="1" max="10" value="3"></label>
+            <label><span>Клипов из записи</span><input id="clipsPerVideo" type="number" min="1" max="15" value="8"></label>
+            <div class="auto-duration-setting">
+              <span>Длина клипа</span>
+              <strong id="durationMode">Авто · 15–45 сек</strong>
+              <small>по музыкальной фразе и рейтингу</small>
+            </div>
+          </div>
+          <label class="toggle-row">
+            <input id="autoSearch" type="checkbox" checked>
+            <span class="toggle"></span>
+            <span>Обновлять поиск автоматически при запуске</span>
+          </label>
+          <div class="performer-profile-card">
+            <div>
+              <span>Эталон главного скрипача</span>
+              <strong id="performerProfileStatus">Arco ищет лицо автоматически</strong>
+              <small id="performerProfileHint">Одно лицо должно подтвердиться в разных концертных записях.</small>
+              <div id="performerFacePreview" class="performer-face-preview"></div>
+            </div>
+            <div class="performer-profile-actions">
+              <button id="autoPerformerReference" type="button" class="upload-button compact">Найти сейчас</button>
+              <label class="upload-button compact fallback" for="performerReference">Фото-подсказка</label>
+              <input id="performerReference" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+              <button id="clearPerformerReference" type="button" class="text-button hidden">Сбросить</button>
+            </div>
+          </div>
+          <button class="primary-button" type="submit"><span>Найти мои записи</span><b>→</b></button>
+          <div class="youtube-link-import">
+            <label for="youtubeUrl"><span>Добавить конкретную запись YouTube</span></label>
+            <div>
+              <input id="youtubeUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://www.youtube.com/watch?v=…">
+              <button id="addYoutubeUrl" type="button">Добавить</button>
+            </div>
+            <small>Запись сразу появится ниже и будет выбрана для нарезки.</small>
+          </div>
+          <div class="manual-import">
+            <span>или</span>
+            <label class="upload-button" for="videoUpload">Добавить видео с компьютера</label>
+            <input id="videoUpload" type="file" accept="video/mp4,video/quicktime,video/x-matroska,video/webm" hidden>
+          </div>
+          <div class="economy-note"><b>Экономный режим</b><span>Полные YouTube-видео в исходном качестве не скачиваются</span></div>
+          <p class="fine-print">Глубокий поиск проверяет точное и обратное написание имени, варианты транслитерации, концертные архивы, конкурсы, фестивали и разные музыкальные ключевые слова.</p>
+        </form>
+      </div>
+
+      <section id="resultsSection" class="content-section hidden">
+        <div class="section-heading">
+          <div><p class="eyebrow">Найдено на YouTube</p><h2>Записи-кандидаты</h2></div>
+          <div class="selection-actions"><span id="selectedSummary">0 выбрано</span><button id="processSelected" class="primary-button small">Сделать нарезки <b>→</b></button></div>
+        </div>
+        <div id="searchResults" class="result-grid"></div>
+      </section>
+    </section>
+
+    <section id="clipsView" class="view">
+      <div class="page-intro">
+        <p class="eyebrow">Ваш режиссёрский отбор</p>
+        <h1>Лента моментов</h1>
+        <p>Смотрите со звуком, правьте подпись и одним нажатием решайте судьбу каждого клипа.</p>
+        <div id="scoringProfile" class="scoring-profile"></div>
+      </div>
+      <div class="filter-bar" role="group" aria-label="Фильтр клипов">
+        <button class="filter" data-filter="all">Все</button>
+        <button class="filter active" data-filter="pending">Ждут решения</button>
+        <button class="filter" data-filter="accepted">Приняты</button>
+        <button class="filter" data-filter="rejected">Отклонены</button>
+      </div>
+      <div id="clipFeed" class="clip-feed"></div>
+      <div id="emptyClips" class="empty-state">
+        <span>♪</span><h2>Здесь появятся ваши моменты</h2><p>Сначала найдите записи и отправьте выбранные видео на нарезку.</p>
+        <button class="text-button" data-go="discover">Перейти к поиску →</button>
+      </div>
+    </section>
+
+    <section id="queueView" class="view">
+      <div class="queue-layout">
+        <div class="page-intro">
+          <p class="eyebrow">Финальная очередь</p>
+          <h1>Готово к сцене</h1>
+          <p>Принятые клипы получают календарь для YouTube, Instagram, TikTok и Facebook.</p>
+          <section class="integration-section">
+            <div class="integration-heading">
+              <div><span>Подключения API</span><strong>Публикация и статистика платформ</strong></div>
+              <button id="syncStatistics" type="button" class="text-button">Обновить статистику</button>
+            </div>
+            <div id="integrationPanel" class="integration-panel"></div>
+          </section>
+          <div class="queue-buttons">
+            <button id="exportQueue" class="primary-button"><span>Создать календарь</span><b>↓</b></button>
+            <button id="uploadYoutube" class="secondary-button">Опубликовать YouTube</button>
+            <button id="uploadInstagram" class="secondary-button">Опубликовать Instagram</button>
+            <button id="uploadTiktok" class="secondary-button">Опубликовать TikTok</button>
+          </div>
+          <p id="youtubeHint" class="fine-print"></p>
+        </div>
+        <div id="queueList" class="queue-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <aside id="jobPanel" class="job-panel" aria-live="polite" aria-hidden="true">
+    <div class="job-orbit"><span></span></div>
+    <div class="job-copy"><p id="jobKind">Обработка</p><strong id="jobMessage">Начинаю…</strong><a id="jobActionLink" class="job-action-link" target="_blank" rel="noopener noreferrer">Открыть Google один раз</a><button id="toggleLogs">Показать детали</button></div>
+    <button id="closeJob" class="close-job" aria-label="Закрыть">×</button>
+    <pre id="jobLogs"></pre>
+  </aside>
+
+  <div id="toast" class="toast" role="status"></div>
+    <script src="/app.js?v=20261203-intonation-auto"></script>
+</body>
+</html>

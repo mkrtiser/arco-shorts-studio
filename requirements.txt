@@ -1,0 +1,9 @@
+numpy>=1.26,<3
+opencv-python>=4.9,<5
+yt-dlp[default]>=2026.11.23
+imageio-ffmpeg>=0.6,<1
+google-api-python-client>=2.160,<3
+google-auth-oauthlib>=1.2,<2
+google-auth-httplib2>=0.2,<1
+websockets>=13,<18
+tzdata>=2025.1
